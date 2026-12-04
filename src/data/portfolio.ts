@@ -54,7 +54,7 @@ export const portfolioData: {
   projects: ProjectData[]
 } = {
   profile: {
-    name: "Greg Gregorio",
+    name: "Niño Greg Gregorio",
     title: "Full-Stack Software Developer",
     location: "Metro Manila, Philippines",
     bio: "I'm a self-taught programmer who loves logic, algorithms, and cracking problems. I'm always eager to learn something new, and I like building tools that make life easier.",
