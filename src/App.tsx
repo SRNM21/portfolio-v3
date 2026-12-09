@@ -8,9 +8,15 @@ import { ProjectsSection } from "@/components/portfolio/ProjectsSection"
 import { SkillsSection } from "@/components/portfolio/SkillsSection"
 import { Footer } from "@/components/portfolio/Footer"
 import { ScrollToTop } from "@/components/portfolio/ScrollToTop"
+import { NotFound } from "@/components/portfolio/NotFound"
 import { portfolioData } from "@/data/portfolio"
 
 export function App() {
+  const path = window.location.pathname.replace(/\/+$/, "")
+  if (path !== "" && path !== "/index.html") {
+    return <NotFound />
+  }
+
   return (
     <TooltipProvider delayDuration={200}>
       <div className="min-h-screen bg-background text-foreground antialiased selection:bg-primary/10">
