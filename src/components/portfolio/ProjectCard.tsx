@@ -1,64 +1,89 @@
-import { Globe, Smartphone, Monitor } from "lucide-react"
+import { Globe, Smartphone, Monitor, ExternalLink } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import {
   Card,
+  CardAction,
+  CardContent,
+  CardFooter,
   CardHeader,
   CardTitle,
-  CardContent,
 } from "@/components/ui/card"
+import { TechBadge } from "./TechBadge"
 import type { ProjectData } from "@/data/portfolio"
 
-function ProjectTypeIcon({ type }: { type: ProjectData["type"] }) {
-  if (type === "Mobile") {
-    return <Smartphone className="size-3 text-muted-foreground" />
-  }
-  if (type === "Desktop App") {
-    return <Monitor className="size-3 text-muted-foreground" />
-  }
-  return <Globe className="size-3 text-muted-foreground" />
-}
-
 export function ProjectCard({ project }: { project: ProjectData }) {
+  const [leadHighlight, ...additionalHighlights] = project.highlights
+
   return (
-    <Card className="flex flex-col border border-border/80 bg-card hover:border-foreground/20 transition-all duration-200 gap-0">
-      <CardHeader className="gap-2 pb-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <CardTitle className="text-base font-semibold text-foreground">
-            {project.title}
+    <article>
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h3>{project.title}</h3>
           </CardTitle>
 
-          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-            <Badge variant="secondary" className="font-normal py-0.5">
-              <ProjectTypeIcon data-icon="inline-start" type={project.type} />
+          <CardAction className="flex flex-wrap items-center gap-1.5 max-sm:col-start-1 max-sm:row-start-2 max-sm:justify-self-start max-sm:pt-1">
+            <Badge variant="secondary">
+              {project.type === "Mobile" ? (
+                <Smartphone data-icon="inline-start" aria-hidden="true" />
+              ) : project.type === "Desktop App" ? (
+                <Monitor data-icon="inline-start" aria-hidden="true" />
+              ) : (
+                <Globe data-icon="inline-start" aria-hidden="true" />
+              )}
               {project.type}
             </Badge>
 
-            <Badge variant="outline" className="font-normal py-0.5">
-              {project.scope}
-            </Badge>
-          </div>
-        </div>
-      </CardHeader>
+            <Badge variant="outline">{project.scope}</Badge>
+          </CardAction>
+        </CardHeader>
 
-      <CardContent className="flex-1 space-y-3 pt-0">
-        {project.highlights.length > 0 && (
-          <ul className="space-y-1.5 text-xs text-muted-foreground list-disc list-inside">
-            {project.highlights.slice(0, 3).map((highlight, idx) => (
-              <li key={idx} className="leading-relaxed">
-                {highlight}
-              </li>
+        <CardContent className="flex flex-col gap-3">
+          {leadHighlight && (
+            <p className="text-sm leading-relaxed text-foreground/90">
+              {leadHighlight}
+            </p>
+          )}
+
+          {additionalHighlights.length > 0 && (
+            <ul className="flex flex-col gap-2 pl-4 text-sm leading-relaxed text-muted-foreground list-disc marker:text-muted-foreground/50 sm:gap-1.5">
+              {additionalHighlights.map((highlight, idx) => (
+                <li key={idx}>{highlight}</li>
+              ))}
+            </ul>
+          )}
+
+          {(project.liveUrl || project.githubUrl) && (
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              {project.liveUrl && (
+                <Button variant="outline" size="xs" className="h-8 px-2.5 sm:h-6 sm:px-2" asChild>
+                  <a href={project.liveUrl} target="_blank" rel="noreferrer noopener">
+                    <ExternalLink data-icon="inline-start" aria-hidden="true" />
+                    Live demo
+                  </a>
+                </Button>
+              )}
+              {project.githubUrl && (
+                <Button variant="outline" size="xs" className="h-8 px-2.5 sm:h-6 sm:px-2" asChild>
+                  <a href={project.githubUrl} target="_blank" rel="noreferrer noopener">
+                    <ExternalLink data-icon="inline-start" aria-hidden="true" />
+                    Source
+                  </a>
+                </Button>
+              )}
+            </div>
+          )}
+        </CardContent>
+
+        {project.tags.length > 0 && (
+          <CardFooter className="flex-wrap gap-1.5">
+            {project.tags.map((tag) => (
+              <TechBadge key={tag}>{tag}</TechBadge>
             ))}
-          </ul>
+          </CardFooter>
         )}
-
-        <div className="flex flex-wrap gap-1.5 pt-1 border-t border-border/40">
-          {project.tags.map((tag) => (
-            <Badge key={tag} variant="secondary" className="font-normal">
-              {tag}
-            </Badge>
-          ))}
-        </div>
-      </CardContent>
-    </Card>
+      </Card>
+    </article>
   )
 }

@@ -9,13 +9,23 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import {
   Dialog,
   DialogContent,
+  DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
   DialogTrigger,
 } from "@/components/ui/dialog"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Spinner } from "@/components/ui/spinner"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 
 interface VisitorData {
   ip: string
@@ -38,15 +48,40 @@ interface VisitorData {
   isOnline: boolean
 }
 
+function TelemetryField({
+  label,
+  value,
+  mono = false,
+  className,
+}: {
+  label: string
+  value: string
+  mono?: boolean
+  className?: string
+}) {
+  return (
+    <div className={className}>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className={mono ? "font-mono text-xs text-foreground truncate" : "text-xs text-foreground truncate"}>
+        {value}
+      </dd>
+    </div>
+  )
+}
+
 export function EasterEggDialog() {
   const [open, setOpen] = useState(false)
   const [loading, setLoading] = useState(false)
   const [data, setData] = useState<VisitorData | null>(null)
 
   const parseBrowserAndOs = (nav: Navigator) => {
-    
-    const navWithData = nav as unknown as { userAgentData?: { brands?: { brand: string }[]; platform?: string } }
-    const browser = navWithData.userAgentData?.brands?.[2]?.brand ?? navWithData.userAgentData?.brands?.[0]?.brand ?? "Unknown Browser"
+    const navWithData = nav as unknown as {
+      userAgentData?: { brands?: { brand: string }[]; platform?: string }
+    }
+    const browser =
+      navWithData.userAgentData?.brands?.[2]?.brand ??
+      navWithData.userAgentData?.brands?.[0]?.brand ??
+      "Unknown Browser"
     const os = navWithData.userAgentData?.platform ?? "Unknown OS"
 
     let deviceType = "Desktop"
@@ -70,23 +105,27 @@ export function EasterEggDialog() {
     } catch {
       // Safely ignore if clipboard permissions are restricted by browser policy
     }
-    
-    const navAny = navigator as unknown as { deviceMemory?: number; connection?: { effectiveType?: string; downlink?: number; rtt?: number } }
-    const referrer = document.referrer || "direct"
 
-    // Network API
+    const navAny = navigator as unknown as {
+      deviceMemory?: number
+      connection?: { effectiveType?: string; downlink?: number; rtt?: number }
+    }
+    const referrer = document.referrer || "Direct"
+
     const conn = navAny.connection
     const networkType = conn?.effectiveType ? conn.effectiveType.toUpperCase() : "Standard"
     const downlink = conn?.downlink ? `${conn.downlink} Mbps` : "Unknown"
     const rtt = conn?.rtt ? `${conn.rtt} ms` : "Unknown"
     const isOnline = navigator.onLine
 
-    // Timezone
     const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone
     const now = new Date()
-    const localTime = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+    const localTime = now.toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    })
 
-    // Fetch IP and Geo Coordinates
     let ip: string
     let city = "Unknown"
     let region = "Unknown"
@@ -147,136 +186,143 @@ export function EasterEggDialog() {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger asChild>
-        <Button
-          variant="outline"
-          size="icon"
-          aria-label="Your Data"
-          title="Your Data"
-        >
-          <Fingerprint />
-        </Button>
-      </DialogTrigger>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <DialogTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Inspect your browser data"
+              className="size-10 sm:size-8"
+            >
+              <Fingerprint aria-hidden="true" />
+            </Button>
+          </DialogTrigger>
+        </TooltipTrigger>
+        <TooltipContent>Your Data</TooltipContent>
+      </Tooltip>
 
       <DialogContent className="sm:max-w-md max-h-[85vh] overflow-y-auto">
-        <DialogHeader className="gap-1">
-          <DialogTitle className="text-base font-semibold">
-            Your Data
-          </DialogTitle>
-          <DialogDescription className="text-xs text-muted-foreground">
-            The info shown here, like your IP address, browser, device details, and approximate location, is publicly available to any website you visit. No permission is needed to see it. So be careful when clicking links or visiting unfamiliar sites, because any of them can see the same thing.
+        <DialogHeader>
+          <DialogTitle>Your Data</DialogTitle>
+          <DialogDescription>
+            The info shown here — your IP address, browser, device details, and approximate
+            location — is publicly available to any website you visit without permission. Stay
+            mindful when opening unfamiliar links.
           </DialogDescription>
         </DialogHeader>
 
-        {loading || !data ? (
-          <div className="py-8 flex flex-col items-center justify-center gap-3 text-muted-foreground text-xs">
-            <RefreshCw className="size-5 animate-spin text-primary" />
-            <span>Probing browser telemetry & network endpoints...</span>
+        {!data ? (
+          <div className="flex flex-col gap-3" aria-busy="true" aria-label="Loading telemetry">
+            {[0, 1, 2, 3].map((item) => (
+              <Card key={item} size="sm">
+                <CardHeader>
+                  <Skeleton className="h-4 w-36" />
+                </CardHeader>
+                <CardContent className="grid grid-cols-2 gap-3">
+                  <div className="flex flex-col gap-1.5">
+                    <Skeleton className="h-3 w-16" />
+                    <Skeleton className="h-3.5 w-24" />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Skeleton className="h-3 w-20" />
+                    <Skeleton className="h-3.5 w-28" />
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
           </div>
         ) : (
-          <div className="space-y-3 pt-2 text-xs">
-            {/* Network & IP Section */}
-            <div className="p-3 rounded-lg border border-border/70 bg-muted/30 space-y-2">
-              <div className="flex items-center justify-between font-medium text-foreground pb-1 border-b border-border/40">
-                <span className="flex items-center gap-1.5">
-                  <Wifi className="size-3.5 text-primary" />
+          <div className="flex flex-col gap-3">
+            <Card size="sm">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-1.5">
+                  <Wifi className="size-3.5 text-muted-foreground" aria-hidden="true" />
                   Network & Connection
-                </span>
-              </div>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <dl className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
+                  <TelemetryField label="Public IP" value={data.ip} mono />
+                  <TelemetryField label="Provider / ISP" value={data.isp} />
+                  <TelemetryField
+                    label="Network Type"
+                    value={`${data.networkType} (${data.downlink})`}
+                  />
+                  <TelemetryField label="Latency / RTT" value={data.rtt} mono />
+                </dl>
+              </CardContent>
+            </Card>
 
-              <div className="grid grid-cols-2 gap-2 text-muted-foreground">
-                <div>
-                  <span className="block text-[11px] text-foreground/70">Public IP:</span>
-                  <span className="text-foreground">{data.ip}</span>
-                </div>
-                <div>
-                  <span className="block text-[11px] text-foreground/70">Provider / ISP:</span>
-                  <span className="text-foreground" title={data.isp}>{data.isp}</span>
-                </div>
-                <div>
-                  <span className="block text-[11px] text-foreground/70">Network Type:</span>
-                  <span className="text-foreground">{data.networkType} ({data.downlink})</span>
-                </div>
-                <div>
-                  <span className="block text-[11px] text-foreground/70">Latency / RTT:</span>
-                  <span className="text-foreground">{data.rtt}</span>
-                </div>
-              </div>
-            </div>
+            <Card size="sm">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-1.5">
+                  <MapPin className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                  Approximate Location
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <dl className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
+                  <TelemetryField label="City / Region" value={`${data.city}, ${data.region}`} />
+                  <TelemetryField label="Country" value={data.country} />
+                  <TelemetryField
+                    className="sm:col-span-2"
+                    label="Coordinates (Lat, Long)"
+                    value={`${typeof data.latitude === "number" ? data.latitude.toFixed(4) : data.latitude}°, ${typeof data.longitude === "number" ? data.longitude.toFixed(4) : data.longitude}°`}
+                    mono
+                  />
+                </dl>
+              </CardContent>
+            </Card>
 
-            {/* Approximate Location */}
-            <div className="p-3 rounded-lg border border-border/70 bg-muted/30 space-y-2">
-              <div className="flex items-center gap-1.5 font-medium text-foreground pb-1 border-b border-border/40">
-                <MapPin className="size-3.5 text-primary" />
-                Approximate Location
-              </div>
+            <Card size="sm">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-1.5">
+                  <Cpu className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                  Device & Hardware
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <dl className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
+                  <TelemetryField label="Device / OS" value={`${data.deviceType} (${data.os})`} />
+                  <TelemetryField label="Screen Resolution" value={data.screenResolution} mono />
+                </dl>
+              </CardContent>
+            </Card>
 
-              <div className="grid grid-cols-2 gap-2 text-muted-foreground">
-                <div>
-                  <span className="block text-[11px] text-foreground/70">City / Region:</span>
-                  <span className="text-foreground">{data.city}, {data.region}</span>
-                </div>
-                <div>
-                  <span className="block text-[11px] text-foreground/70">Country:</span>
-                  <span className="text-foreground">{data.country}</span>
-                </div>
-                <div className="col-span-2">
-                  <span className="block text-[11px] text-foreground/70">Coordinates (Lat, Long):</span>
-                  <span className="font-mono text-[11px] text-foreground">
-                    {typeof data.latitude === "number" ? data.latitude.toFixed(4) : data.latitude}°,{" "}
-                    {typeof data.longitude === "number" ? data.longitude.toFixed(4) : data.longitude}°
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Device & Hardware Specs */}
-            <div className="p-3 rounded-lg border border-border/70 bg-muted/30 space-y-2">
-              <div className="flex items-center gap-1.5 font-medium text-foreground pb-1 border-b border-border/40">
-                <Cpu className="size-3.5 text-primary" />
-                Device & Hardware Specs
-              </div>
-
-              <div className="grid grid-cols-2 gap-2 text-muted-foreground">
-                <div>
-                  <span className="block text-[11px] text-foreground/70">Device / OS:</span>
-                  <span className="text-foreground">{data.deviceType} ({data.os})</span>
-                </div>
-                <div>
-                  <span className="block text-[11px] text-foreground/70">Screen Resolution:</span>
-                  <span className="text-foreground">{data.screenResolution}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Browser & Timezone */}
-            <div className="p-3 rounded-lg border border-border/70 bg-muted/30 space-y-2">
-              <div className="flex items-center gap-1.5 font-medium text-foreground pb-1 border-b border-border/40">
-                <Monitor className="size-3.5 text-primary" />
-                Browser & Timezone
-              </div>
-
-              <div className="grid grid-cols-2 gap-2 text-muted-foreground">
-                <div>
-                  <span className="block text-[11px] text-foreground/70">Browser:</span>
-                  <span className="text-foreground">{data.browser}</span>
-                </div>
-                <div>
-                  <span className="block text-[11px] text-foreground/70">From:</span>
-                  <span className="text-foreground">{data.referrer}</span>
-                </div>
-                <div>
-                  <span className="block text-[11px] text-foreground/70">Timezone:</span>
-                  <span className="text-foreground">{data.timezone}</span>
-                </div>
-                <div>
-                  <span className="block text-[11px] text-foreground/70">Local Time:</span>
-                  <span className="text-foreground">{data.localTime}</span>
-                </div>
-              </div>
-            </div>
+            <Card size="sm">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-1.5">
+                  <Monitor className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                  Browser & Timezone
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <dl className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
+                  <TelemetryField label="Browser" value={data.browser} />
+                  <TelemetryField label="Referrer" value={data.referrer} />
+                  <TelemetryField label="Timezone" value={data.timezone} />
+                  <TelemetryField label="Local Time" value={data.localTime} mono />
+                </dl>
+              </CardContent>
+            </Card>
           </div>
         )}
+
+        <DialogFooter showCloseButton>
+          <Button
+            variant="outline"
+            onClick={fetchTelemetry}
+            disabled={loading}
+          >
+            {loading ? (
+              <Spinner data-icon="inline-start" />
+            ) : (
+              <RefreshCw data-icon="inline-start" aria-hidden="true" />
+            )}
+            {loading ? "Refreshing..." : "Refresh"}
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   )

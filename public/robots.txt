@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.ninogreggregorio.com/sitemap.xml
+Sitemap: https://ninogreggregorio.com/sitemap.xml

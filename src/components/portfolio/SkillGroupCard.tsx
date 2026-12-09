@@ -1,31 +1,46 @@
+import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card"
+import {
+  Card,
+  CardAction,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import { TechBadge } from "./TechBadge"
 import type { SkillCategoryData } from "@/data/portfolio"
 
-export function SkillGroupCard({ category }: { category: SkillCategoryData }) {
+export function SkillGroupCard({
+  category,
+  className,
+}: {
+  category: SkillCategoryData
+  className?: string
+}) {
   return (
-    <Card className="border border-border/80 bg-card hover:border-foreground/20 transition-all duration-200">
-      <CardHeader className="gap-1 pb-3">
-        <CardTitle className="text-base font-semibold text-foreground">
-          {category.category}
-        </CardTitle>
-        <CardDescription className="text-xs text-muted-foreground">
-          {category.description}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="pt-0">
-        <div className="flex flex-wrap gap-2">
-          {category.skills.map((skill) => (
-            <Badge
-              key={skill}
-              variant="outline"
-              className="text-xs font-normal py-1 px-2.5 bg-muted/40 hover:bg-muted transition-colors"
-            >
-              {skill}
+    <article className={cn("h-full", className)}>
+      <Card className="h-full">
+        <CardHeader>
+          <CardTitle>
+            <h3>{category.category}</h3>
+          </CardTitle>
+          <CardDescription className="text-xs leading-relaxed">
+            {category.description}
+          </CardDescription>
+          <CardAction>
+            <Badge variant="secondary" className="font-mono tabular-nums">
+              {category.skills.length}
             </Badge>
+          </CardAction>
+        </CardHeader>
+
+        <CardFooter className="flex-1 flex-wrap content-start items-start gap-1.5">
+          {category.skills.map((skill) => (
+            <TechBadge key={skill}>{skill}</TechBadge>
           ))}
-        </div>
-      </CardContent>
-    </Card>
+        </CardFooter>
+      </Card>
+    </article>
   )
 }

@@ -1,17 +1,15 @@
 import { useEffect, useState } from "react"
 import { ArrowUp } from "lucide-react"
+import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 
 export function ScrollToTop() {
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 300) {
-        setVisible(true)
-      } else {
-        setVisible(false)
-      }
+      setVisible(window.scrollY > 300)
     }
 
     window.addEventListener("scroll", handleScroll, { passive: true })
@@ -19,28 +17,37 @@ export function ScrollToTop() {
   }, [])
 
   const scrollToTop = () => {
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     window.scrollTo({
       top: 0,
-      behavior: "smooth",
+      behavior: prefersReducedMotion ? "auto" : "smooth",
     })
   }
 
   return (
     <div
-      className={`fixed bottom-6 right-6 z-50 transition-all duration-300 ${
+      className={cn(
+        "fixed right-4 bottom-4 z-40 transition-all duration-200 sm:right-6 sm:bottom-6",
         visible
-          ? "opacity-100 translate-y-0 pointer-events-auto"
-          : "opacity-0 translate-y-3 pointer-events-none"
-      }`}
+          ? "pointer-events-auto translate-y-0 opacity-100"
+          : "pointer-events-none translate-y-2 opacity-0"
+      )}
     >
-      <Button
-        variant="outline"
-        size="icon"
-        onClick={scrollToTop}
-        aria-label="Scroll back to top"
-      >
-        <ArrowUp className="size-4 text-foreground" />
-      </Button>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={scrollToTop}
+            aria-label="Back to top"
+            tabIndex={visible ? 0 : -1}
+            className="size-12 bg-background/95 shadow-md backdrop-blur-sm [&_svg]:size-7"
+          >
+            <ArrowUp aria-hidden="true" />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>Back to top</TooltipContent>
+      </Tooltip>
     </div>
   )
 }

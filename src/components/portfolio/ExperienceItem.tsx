@@ -1,71 +1,75 @@
-import { Calendar, Building2, CheckCircle2 } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card"
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import { Separator } from "@/components/ui/separator"
+import { TechBadge } from "./TechBadge"
 import type { ExperienceData } from "@/data/portfolio"
 
 export function ExperienceItem({ experience }: { experience: ExperienceData }) {
   return (
-    <Card className="border border-border/80 hover:border-foreground/20 transition-all duration-200">
-      <CardHeader className="gap-2">
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-1">
-          <div>
-            <CardTitle className="text-base font-semibold text-foreground">
-              {experience.role}
-            </CardTitle>
-            <div className="flex items-center gap-1.5 text-sm font-medium text-primary mt-0.5">
-              <Building2 className="size-3.5" />
-              {experience.companyUrl ? (
-                <a
-                  href={experience.companyUrl}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="hover:underline underline-offset-4"
-                >
-                  {experience.company}
-                </a>
-              ) : (
-                <span>{experience.company}</span>
-              )}
-            </div>
-          </div>
+    <article>
+      <Card>
+        <CardHeader className="max-sm:flex max-sm:flex-col max-sm:items-stretch max-sm:gap-1.5">
+          <CardTitle>
+            <h3>{experience.role}</h3>
+          </CardTitle>
 
-          <div className="flex items-center gap-1 text-xs text-muted-foreground">
-            <Calendar className="size-3.5" />
-            <span>{experience.period}</span>
-          </div>
-        </div>
+          <CardDescription className="flex flex-col items-start gap-0.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2 sm:gap-y-1">
+            {experience.companyUrl ? (
+              <a
+                href={experience.companyUrl}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="font-medium text-foreground underline-offset-4 hover:underline"
+              >
+                {experience.company}
+              </a>
+            ) : (
+              <span className="font-medium text-foreground">{experience.company}</span>
+            )}
+            {experience.location && (
+              <>
+                <Separator orientation="vertical" className="hidden h-3 data-vertical:self-center sm:block" />
+                <span>{experience.location}</span>
+              </>
+            )}
+          </CardDescription>
 
-        <CardDescription className="text-sm text-muted-foreground/90 leading-relaxed mt-1">
-          {experience.description}
-        </CardDescription>
-      </CardHeader>
+          <CardAction className="max-sm:justify-self-start max-sm:pt-1">
+            <time className="font-mono text-xs text-muted-foreground tabular-nums whitespace-nowrap">
+              {experience.period}
+            </time>
+          </CardAction>
+        </CardHeader>
 
-      <CardContent className="space-y-4 pt-0">
-        {experience.achievements.length > 0 && (
-          <ul className="space-y-2 text-xs sm:text-sm text-foreground/80">
-            {experience.achievements.map((achievement, idx) => (
-              <li key={idx} className="flex items-start gap-2">
-                <CheckCircle2 className="size-4 text-primary/70 shrink-0 mt-0.5" />
-                <span>{achievement}</span>
-              </li>
-            ))}
-          </ul>
-        )}
+        <CardContent className="flex flex-col gap-3">
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            {experience.description}
+          </p>
+
+          {experience.achievements.length > 0 && (
+            <ul className="flex flex-col gap-2 pl-4 text-sm leading-relaxed text-foreground/90 list-disc marker:text-muted-foreground/60 sm:gap-1.5">
+              {experience.achievements.map((achievement, idx) => (
+                <li key={idx}>{achievement}</li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
 
         {experience.technologies.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 pt-2 border-t border-border/50">
+          <CardFooter className="flex-wrap gap-1.5">
             {experience.technologies.map((tech) => (
-              <Badge
-                key={tech}
-                variant="secondary"
-                className="text-[11px] font-normal"
-              >
-                {tech}
-              </Badge>
+              <TechBadge key={tech}>{tech}</TechBadge>
             ))}
-          </div>
+          </CardFooter>
         )}
-      </CardContent>
-    </Card>
+      </Card>
+    </article>
   )
 }

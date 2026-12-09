@@ -56,7 +56,7 @@ export const portfolioData: {
   profile: {
     name: "Niño Greg Gregorio",
     title: "Full-Stack Software Developer",
-    location: "Metro Manila, Philippines",
+    location: "Pasig, Philippines",
     bio: "I'm a self-taught programmer who loves logic, algorithms, and cracking problems. I'm always eager to learn something new, and I like building tools that make life easier.",
     socials: [
       {
@@ -99,7 +99,7 @@ export const portfolioData: {
       role: "Full-Stack Software Developer Intern",
       company: "MIA Ventures Services OPC",
       period: "February 2026 - May 2026",
-      location: "Hybrid",
+      location: "On-site",
       description: "Engineered internal frameworks, employee management desktop applications, and high-volume data migration pipelines.",
       achievements: [
         "Built a custom PSR-4 compliant PHP framework modeled after Laravel with essential classes for localhost use, implementing role-based access control (RBAC) across two team leader offices and a real-time cloud database dashboard tracking admin-encoded client data.",
