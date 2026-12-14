@@ -1,35 +1,49 @@
-import { useCallback, useEffect, useRef, useState } from "react"
-import { flushSync } from "react-dom"
+"use client"
+
+import { useCallback, useEffect, useRef, useSyncExternalStore } from "react"
 import { Moon, Sun } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Kbd } from "@/components/ui/kbd"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 
-export function ThemeToggle() {
-  const [theme, setTheme] = useState<"light" | "dark">(() => {
-    if (typeof window === "undefined") return "light"
-    const saved = localStorage.getItem("theme") as "light" | "dark" | null
-    if (saved) return saved
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+function subscribeToTheme(onStoreChange: () => void) {
+  const observer = new MutationObserver(onStoreChange)
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["class"],
   })
+  return () => observer.disconnect()
+}
 
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark")
-  }, [theme])
+function getThemeSnapshot(): "light" | "dark" {
+  return document.documentElement.classList.contains("dark") ? "dark" : "light"
+}
+
+function getServerThemeSnapshot(): "light" | "dark" {
+  return "light"
+}
+
+export function ThemeToggle() {
+  const theme = useSyncExternalStore(
+    subscribeToTheme,
+    getThemeSnapshot,
+    getServerThemeSnapshot
+  )
 
   const buttonRef = useRef<HTMLButtonElement>(null)
-  const themeRef = useRef(theme)
   const busyRef = useRef(false)
   const queuedRef = useRef(false)
   const replayRef = useRef<() => void>(() => {})
 
   const runToggle = useCallback(() => {
-    const next = themeRef.current === "dark" ? "light" : "dark"
+    const next = document.documentElement.classList.contains("dark") ? "light" : "dark"
     const apply = () => {
-      themeRef.current = next
-      flushSync(() => setTheme(next))
       document.documentElement.classList.toggle("dark", next === "dark")
-      localStorage.setItem("theme", next)
+      try {
+        localStorage.setItem("theme", next)
+      } catch {
+        // Ignore storage restrictions
+      }
     }
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -81,6 +95,7 @@ export function ThemeToggle() {
     }
     runToggle()
   }, [runToggle])
+
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return
@@ -119,7 +134,8 @@ export function ThemeToggle() {
           aria-keyshortcuts="d"
           className="size-10 sm:size-8"
         >
-          {theme === "dark" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+          <Sun className="hidden dark:block" aria-hidden="true" />
+          <Moon className="block dark:hidden" aria-hidden="true" />
         </Button>
       </TooltipTrigger>
       <TooltipContent>

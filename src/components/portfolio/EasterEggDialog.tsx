@@ -1,3 +1,5 @@
+"use client"
+
 import { useState, useCallback } from "react"
 import {
   Fingerprint,
@@ -135,7 +137,10 @@ export function EasterEggDialog() {
     let isp = "Unknown"
 
     try {
-      const res = await fetch("https://ipwho.is/")
+      const signal = typeof AbortSignal !== "undefined" && "timeout" in AbortSignal
+        ? AbortSignal.timeout(5000)
+        : undefined
+      const res = await fetch("https://ipwho.is/", { signal })
       const json = await res.json()
       if (json && json.success) {
         ip = json.ip || "Unknown"
@@ -146,7 +151,7 @@ export function EasterEggDialog() {
         longitude = json.longitude ?? "N/A"
         isp = json.connection?.isp || "Unknown"
       } else {
-        const fbRes = await fetch("https://api.ipify.org?format=json")
+        const fbRes = await fetch("https://api.ipify.org?format=json", { signal })
         const fbJson = await fbRes.json()
         ip = fbJson.ip || "Unknown"
       }

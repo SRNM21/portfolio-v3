@@ -1,3 +1,5 @@
+"use client"
+
 import { useEffect, useState } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
@@ -63,7 +65,7 @@ export function Footer({ name }: { name: string }) {
     <footer className="flex flex-col gap-6 pb-6 sm:pb-4">
       <Separator />
       <div className="flex flex-col items-center justify-between gap-3 text-center text-xs text-muted-foreground sm:flex-row sm:text-left">
-        <p>© {currentYear} {name}. All rights reserved.</p>
+        <p suppressHydrationWarning>© {currentYear} {name}. All rights reserved.</p>
 
         <Tooltip>
           <TooltipTrigger asChild>

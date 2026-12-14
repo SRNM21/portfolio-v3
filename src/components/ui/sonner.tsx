@@ -1,24 +1,32 @@
+"use client"
+
 import * as React from "react"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react"
 
+function subscribeToTheme(onStoreChange: () => void) {
+  const observer = new MutationObserver(onStoreChange)
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["class"],
+  })
+  return () => observer.disconnect()
+}
+
+function getThemeSnapshot(): "dark" | "light" {
+  return document.documentElement.classList.contains("dark") ? "dark" : "light"
+}
+
+function getServerThemeSnapshot(): "dark" | "light" {
+  return "light"
+}
+
 function useDocumentTheme(): ToasterProps["theme"] {
-  const [theme, setTheme] = React.useState<ToasterProps["theme"]>(() =>
-    typeof document !== "undefined" && document.documentElement.classList.contains("dark")
-      ? "dark"
-      : "light"
+  return React.useSyncExternalStore(
+    subscribeToTheme,
+    getThemeSnapshot,
+    getServerThemeSnapshot
   )
-
-  React.useEffect(() => {
-    const root = document.documentElement
-    const update = () => setTheme(root.classList.contains("dark") ? "dark" : "light")
-    update()
-    const observer = new MutationObserver(update)
-    observer.observe(root, { attributes: true, attributeFilter: ["class"] })
-    return () => observer.disconnect()
-  }, [])
-
-  return theme
 }
 
 const Toaster = ({ ...props }: ToasterProps) => {
@@ -26,7 +34,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
 
   return (
     <Sonner
-      theme={theme as ToasterProps["theme"]}
+      theme={theme}
       className="toaster group"
       icons={{
         success: (

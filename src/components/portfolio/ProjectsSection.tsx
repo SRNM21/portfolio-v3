@@ -1,3 +1,5 @@
+"use client"
+
 import { useMemo, useState } from "react"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { ProjectCard } from "./ProjectCard"
